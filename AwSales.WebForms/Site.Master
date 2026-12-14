@@ -1,0 +1,28 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="AwSales.WebForms.SiteMaster" %>
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <meta charset="utf-8" />
+    <title>AwSales 銷售管理系統</title>
+    <link href="~/Site.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div id="header">
+            <h1>Adventure Works 銷售管理系統</h1>
+            <span class="user">登入人員：<asp:Label ID="lblUser" runat="server" /></span>
+        </div>
+        <div id="menu">
+            <a href="Default.aspx">首頁</a> |
+            <a href="Orders.aspx">訂單查詢</a> |
+            <a href="OrderNew.aspx">建立訂單</a> |
+            <a href="Customers.aspx">客戶查詢</a> |
+            <a href="SalesReport.aspx">銷售報表</a>
+        </div>
+        <div id="content">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </div>
+        <div id="footer">&copy; 2008 Adventure Works Cycles 內部系統 v2.3</div>
+    </form>
+</body>
+</html>

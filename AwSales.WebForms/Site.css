@@ -1,0 +1,22 @@
+body { margin: 0; font-family: Verdana, "微軟正黑體", Arial, sans-serif; font-size: 12px; background: #e8ecf2; color: #222; }
+#header { background: #1f4e79; color: #fff; padding: 10px 16px; border-bottom: 3px solid #f0a30a; }
+#header h1 { margin: 0; font-size: 20px; display: inline-block; }
+#header .user { float: right; margin-top: 6px; }
+#menu { background: #d6dfeb; padding: 6px 16px; border-bottom: 1px solid #9fb1c9; }
+#menu a { color: #1f4e79; font-weight: bold; text-decoration: none; }
+#menu a:hover { text-decoration: underline; }
+#content { background: #fff; margin: 12px 16px; padding: 12px 16px; border: 1px solid #9fb1c9; min-height: 400px; }
+#footer { text-align: center; color: #666; padding: 8px; font-size: 11px; }
+h2 { color: #1f4e79; font-size: 16px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+.filter { background: #f4f6fa; border: 1px solid #ccd5e3; padding: 8px; margin-bottom: 10px; }
+.filter td { padding: 2px 6px; }
+.grid { border-collapse: collapse; width: 100%; }
+.grid th { background: #4f6f99; color: #fff; padding: 4px; }
+.grid th a { color: #fff; }
+.grid td { border: 1px solid #c8d1de; padding: 3px 5px; }
+.grid .alt { background: #f0f4fa; }
+.pager td { border: none; padding: 2px 4px; }
+.msg { color: #b00; font-weight: bold; }
+.ok { color: #070; font-weight: bold; }
+.label { font-weight: bold; color: #555; width: 120px; display: inline-block; }
+.box { border: 1px solid #ccd5e3; padding: 8px; margin-bottom: 10px; background: #fafbfd; }
