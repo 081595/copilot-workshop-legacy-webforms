@@ -10,19 +10,13 @@ namespace AwSales.WebForms
         {
             get
             {
-                string server = Environment.GetEnvironmentVariable("TKU_LEGACY_SQL_SERVER");
-                if (string.IsNullOrEmpty(server))
-                {
-                    return "Data Source=localhost;Initial Catalog=AdventureWorks;Integrated Security=True";
-                }
-                string database = Environment.GetEnvironmentVariable("TKU_LEGACY_SQL_DATABASE");
+                string server = Environment.GetEnvironmentVariable("_DB_HOST");
+                string database = Environment.GetEnvironmentVariable("_DB_NAME");
+                string user = Environment.GetEnvironmentVariable("_DB_USER");
+                string password = Environment.GetEnvironmentVariable("_DB_PASS");
+                if (string.IsNullOrEmpty(server)) server = "localhost";
                 if (string.IsNullOrEmpty(database)) database = "AdventureWorks";
-                string user = Environment.GetEnvironmentVariable("TKU_LEGACY_SQL_USER");
-                if (string.IsNullOrEmpty(user))
-                {
-                    return "Data Source=" + server + ";Initial Catalog=" + database + ";Integrated Security=True";
-                }
-                string password = Environment.GetEnvironmentVariable("TKU_LEGACY_SQL_PASSWORD");
+                if (string.IsNullOrEmpty(user)) user = "sa";
                 return "Data Source=" + server + ";Initial Catalog=" + database + ";User ID=" + user + ";Password=" + password;
             }
         }

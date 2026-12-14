@@ -34,12 +34,12 @@
 
 | 環境變數 | 內容 |
 |---|---|
-| `TKU_LEGACY_SQL_SERVER` | SQL Server 位址，例如 `localhost` |
-| `TKU_LEGACY_SQL_DATABASE` | 資料庫名稱，預設 `AdventureWorks` |
-| `TKU_LEGACY_SQL_USER` | 登入帳號，例如 `sa` |
-| `TKU_LEGACY_SQL_PASSWORD` | 登入密碼（由講師提供，不放在 repo） |
+| `_DB_HOST` | SQL Server 位址，例如 `localhost` |
+| `_DB_NAME` | 資料庫名稱，預設 `AdventureWorks` |
+| `_DB_USER` | 登入帳號，例如 `sa` |
+| `_DB_PASS` | 登入密碼，設為教室的 sa 密碼（不放在 repo） |
 
-設定環境變數後要重開 Visual Studio。沒有設定 `TKU_LEGACY_SQL_SERVER` 時，程式會改用寫死的 Windows 驗證連線字串。
+設定環境變數後要重開 Visual Studio。沒有設定 `_DB_HOST`、`_DB_NAME`、`_DB_USER` 時，分別預設為 `localhost`、`AdventureWorks`、`sa`。`_DB_PASS` 沒有預設值，一定要設定。
 
 ## 執行
 
