@@ -1,0 +1,227 @@
+@model AwSales.Mvc.Controllers.OrderNewViewModel
+@{
+    ViewData["Title"] = "建立訂單";
+    var selectedCustomer = Model.SelectedCustomerId?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var selectedShipMethod = Model.SelectedShipMethodId?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var selectedOffer = Model.SelectedSpecialOfferId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var selectedProduct = Model.SelectedProductId?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<div class="ax-page-header">
+    <h2 class="ax-page-title">建立訂單</h2>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="ax-alert ax-alert--error" role="alert">@Model.ErrorMessage</div>
+}
+
+<section class="ax-card" aria-labelledby="order-form-heading">
+    <div class="ax-card__header">
+        <h3 id="order-form-heading" class="ax-card__title">訂單與品項設定</h3>
+    </div>
+
+    <form asp-controller="OrderNew" asp-action="AddItem" method="post" class="ax-form">
+        <div class="ax-form-grid ax-form-grid--2">
+            <div class="ax-field">
+                <label for="CustomerId" class="ax-label">客戶</label>
+                <select id="CustomerId"
+                        name="customerId"
+                        class="ax-select"
+                        data-customer-select
+                        data-ax-summary-label="客戶">
+                    @foreach (var customer in Model.Customers)
+                    {
+                        <option value="@customer.Value" selected="@(customer.Value == selectedCustomer ? "selected" : null)">@customer.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="ax-field">
+                <label for="ShipMethodId" class="ax-label">運送方式</label>
+                <select id="ShipMethodId"
+                        name="shipMethodId"
+                        class="ax-select"
+                        data-ship-method-select
+                        data-ax-summary-label="運送方式">
+                    @foreach (var method in Model.ShipMethods)
+                    {
+                        <option value="@method.Value" selected="@(method.Value == selectedShipMethod ? "selected" : null)">@method.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="ax-field">
+                <label for="SpecialOfferId" class="ax-label">促銷折扣</label>
+                <select id="SpecialOfferId"
+                        name="specialOfferId"
+                        class="ax-select"
+                        data-offer-select
+                        data-products-url="@Url.Action("Products", "OrderNew")"
+                        data-fallback-url="@Url.Action("Index", "OrderNew")">
+                    @foreach (var offer in Model.SpecialOffers)
+                    {
+                        <option value="@offer.Value" selected="@(offer.Value == selectedOffer ? "selected" : null)">@offer.Text</option>
+                    }
+                </select>
+                <p class="ax-validation-error" data-offer-error hidden></p>
+            </div>
+
+            <div class="ax-field">
+                <label for="ProductId" class="ax-label">產品</label>
+                <select id="ProductId"
+                        name="productId"
+                        class="ax-select"
+                        data-product-select>
+                    @if (Model.Products.Count == 0)
+                    {
+                        <option value="" disabled selected>此促銷方案無可用產品</option>
+                    }
+                    else
+                    {
+                        @foreach (var product in Model.Products)
+                        {
+                            <option value="@product.Value" selected="@(product.Value == selectedProduct ? "selected" : null)">@product.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="ax-form-inline">
+            <div class="ax-field">
+                <label for="Qty" class="ax-label">數量</label>
+                <input id="Qty"
+                       name="qty"
+                       type="text"
+                       inputmode="numeric"
+                       value="@Model.Quantity"
+                       class="ax-input ax-input--qty" />
+            </div>
+
+            <div class="ax-form-actions">
+                <button type="submit" class="ax-btn ax-btn--primary">加入購物車</button>
+            </div>
+        </div>
+    </form>
+</section>
+
+<section aria-labelledby="cart-heading">
+    <div class="ax-page-header">
+        <h3 id="cart-heading" class="ax-section-title">
+            購物車
+            <span id="cartItemCountSummary"
+                  class="ax-count-text"
+                  data-ax-summary-label="品項筆數"
+                  data-ax-summary-text="@($"{Model.CartItems.Count} 筆")">共 @Model.CartItems.Count 筆</span>
+        </h3>
+    </div>
+
+    <div class="ax-table-wrap">
+        <table class="ax-table">
+            <thead>
+                <tr>
+                    <th>產品</th>
+                    <th class="ax-table-num">數量</th>
+                    <th class="ax-table-num">單價</th>
+                    <th class="ax-table-num">折扣</th>
+                    <th class="ax-table-num">小計</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.CartItems.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="ax-table-empty">購物車是空的</td>
+                    </tr>
+                }
+                else
+                {
+                    @for (var i = 0; i < Model.CartItems.Count; i++)
+                    {
+                        var item = Model.CartItems[i];
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td class="ax-table-num">@item.Qty</td>
+                            <td class="ax-table-num">@item.UnitPrice.ToString("N2")</td>
+                            <td class="ax-table-num">@item.Discount.ToString("P0")</td>
+                            <td class="ax-table-num">@item.LineTotal.ToString("N2")</td>
+                            <td>
+                                <form asp-controller="OrderNew"
+                                      asp-action="RemoveItem"
+                                      method="post"
+                                      class="ax-inline-form"
+                                      data-ax-confirm-title="移除購物車項目"
+                                      data-ax-confirm-message="確定要從購物車移除「@item.ProductName」嗎？"
+                                      data-ax-confirm-label="確認移除"
+                                      data-ax-confirm-variant="danger">
+                                    <input type="hidden" name="index" value="@i" />
+                                    <input type="hidden" name="customerId" value="@Model.SelectedCustomerId" data-sync-from="CustomerId" />
+                                    <input type="hidden" name="shipMethodId" value="@Model.SelectedShipMethodId" data-sync-from="ShipMethodId" />
+                                    <input type="hidden" name="specialOfferId" value="@Model.SelectedSpecialOfferId" data-sync-from="SpecialOfferId" />
+                                    <button type="submit" class="ax-btn ax-btn--danger ax-btn--sm">移除</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="ax-summary-box" aria-label="金額摘要">
+    <div class="ax-summary-row">
+        <span>小計</span>
+        <span class="ax-summary-value">@Model.Pricing.SubTotal.ToString("N2")</span>
+    </div>
+    <div class="ax-summary-row">
+        <span>稅額 (5%)</span>
+        <span class="ax-summary-value">@Model.Pricing.Tax.ToString("N2")</span>
+    </div>
+    <div class="ax-summary-row">
+        <span>運費</span>
+        <span class="ax-summary-value">@Model.Pricing.Freight.ToString("N2")</span>
+    </div>
+    <div class="ax-summary-row ax-summary-row--total">
+        <span>總金額</span>
+        <span id="orderTotalSummary"
+              class="ax-summary-value"
+              data-ax-summary-label="訂單總金額">@Model.Pricing.Total.ToString("N2")</span>
+    </div>
+</div>
+
+<form asp-controller="OrderNew"
+      asp-action="Submit"
+      method="post"
+      class="ax-text-right"
+      data-ax-confirm-title="確認送出訂單"
+      data-ax-confirm-message="確定要建立並送出此筆訂單嗎？"
+      data-ax-confirm-summary="#CustomerId,#ShipMethodId,#cartItemCountSummary,#orderTotalSummary"
+      data-ax-confirm-label="確認送出"
+      data-ax-confirm-variant="primary">
+    <input type="hidden" name="customerId" value="@Model.SelectedCustomerId" data-sync-from="CustomerId" />
+    <input type="hidden" name="shipMethodId" value="@Model.SelectedShipMethodId" data-sync-from="ShipMethodId" />
+    <input type="hidden" name="specialOfferId" value="@Model.SelectedSpecialOfferId" data-sync-from="SpecialOfferId" />
+    <button type="submit" class="ax-btn ax-btn--primary">送出訂單</button>
+</form>
+
+@section Scripts {
+    <script src="~/js/order-new.js" asp-append-version="true" defer></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            ["CustomerId", "ShipMethodId", "SpecialOfferId"].forEach(function (sourceId) {
+                var source = document.getElementById(sourceId);
+                if (!source) {
+                    return;
+                }
+                source.addEventListener("change", function () {
+                    document.querySelectorAll('input[data-sync-from="' + sourceId + '"]').forEach(function (target) {
+                        target.value = source.value;
+                    });
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,103 @@
+@model AwSales.Mvc.Controllers.SalesReportViewModel
+@{
+    ViewData["Title"] = "銷售報表";
+    var selectedReportType = Model.ReportType.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    string FormatCell(object? value, bool isNumeric)
+    {
+        if (value is null)
+        {
+            return string.Empty;
+        }
+
+        if (isNumeric)
+        {
+            return value switch
+            {
+                decimal d => d.ToString("N2"),
+                double dbl => dbl.ToString("N2"),
+                float flt => flt.ToString("N2"),
+                int i => i.ToString("N0"),
+                long l => l.ToString("N0"),
+                short s => s.ToString("N0"),
+                _ => value.ToString() ?? string.Empty
+            };
+        }
+
+        return value.ToString() ?? string.Empty;
+    }
+}
+
+<div class="ax-page-header">
+    <h2 class="ax-page-title">銷售報表</h2>
+</div>
+
+<section class="ax-card" aria-label="報表選擇">
+    <form asp-controller="SalesReport" asp-action="Index" method="get" class="ax-form-inline">
+        <div class="ax-field">
+            <label for="reportType" class="ax-label">報表</label>
+            <select id="reportType"
+                    name="reportType"
+                    class="ax-select"
+                    onchange="this.form.submit()">
+                @foreach (var option in Model.ReportOptions)
+                {
+                    <option value="@option.Value" selected="@(option.Value == selectedReportType ? "selected" : null)">@option.Text</option>
+                }
+            </select>
+        </div>
+
+        <div class="ax-form-actions">
+            <button type="submit" class="ax-btn ax-btn--primary">查詢</button>
+        </div>
+    </form>
+</section>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="ax-alert ax-alert--error" role="alert">@Model.ErrorMessage</div>
+}
+else
+{
+    <div class="ax-page-header">
+        <h3 class="ax-section-title">
+            @Model.Title
+            <span class="ax-count-text">共 @Model.Rows.Count 筆</span>
+        </h3>
+    </div>
+
+    <div class="ax-table-wrap">
+        <table class="ax-table">
+            <thead>
+                <tr>
+                    @foreach (var column in Model.Columns)
+                    {
+                        <th class="@(column.IsNumeric ? "ax-table-num" : null)">@column.Header</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr>
+                        <td colspan="@Math.Max(Model.Columns.Count, 1)" class="ax-table-empty">目前沒有報表資料</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            @for (var i = 0; i < Model.Columns.Count; i++)
+                            {
+                                var isNumeric = Model.Columns[i].IsNumeric;
+                                var cellValue = i < row.Count ? row[i] : null;
+                                <td class="@(isNumeric ? "ax-table-num" : null)">@FormatCell(cellValue, isNumeric)</td>
+                            }
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}

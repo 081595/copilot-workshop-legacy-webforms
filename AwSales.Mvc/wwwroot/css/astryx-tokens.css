@@ -1,0 +1,158 @@
+@layer ax-reset, ax-tokens, ax-base, ax-components, ax-utilities;
+
+@layer ax-tokens {
+  :root {
+    color-scheme: light;
+
+    /* Core Brand & Accent */
+    --ax-color-accent: #0064e0;
+    --ax-color-accent-hover: #0054bd;
+    --ax-color-accent-pressed: #00469e;
+    --ax-color-accent-muted: rgba(0, 130, 251, 0.14);
+    --ax-color-on-accent: #ffffff;
+
+    /* Surfaces */
+    --ax-color-bg-body: #f1f4f7;
+    --ax-color-bg-surface: #ffffff;
+    --ax-color-bg-card: #ffffff;
+    --ax-color-bg-popover: #ffffff;
+    --ax-color-bg-muted: rgba(5, 54, 89, 0.048);
+    --ax-color-bg-subtle: #f6f8fa;
+    --ax-color-bg-inverted: #0a1317;
+    --ax-color-neutral: rgba(5, 54, 89, 0.1);
+
+    /* Interaction Overlays */
+    --ax-color-overlay: rgba(1, 18, 40, 0.42);
+    --ax-color-overlay-hover: rgba(5, 54, 89, 0.05);
+    --ax-color-overlay-pressed: rgba(5, 54, 89, 0.1);
+
+    /* Text Hierarchy */
+    --ax-color-text-primary: #0a1317;
+    --ax-color-text-secondary: #445564;
+    --ax-color-text-tertiary: #647685;
+    --ax-color-text-disabled: #a4b0bc;
+    --ax-color-text-accent: #0064e0;
+    --ax-color-text-on-dark: #ffffff;
+
+    /* Borders */
+    --ax-color-border: rgba(5, 54, 89, 0.12);
+    --ax-color-border-emphasized: #ccd3db;
+    --ax-color-border-control: #878d95;
+
+    /* Semantic Status Colors */
+    --ax-color-info: #0064e0;
+    --ax-color-info-muted: rgba(0, 130, 251, 0.14);
+    --ax-color-text-info: #042f97;
+    --ax-color-border-info: rgba(0, 100, 224, 0.35);
+
+    --ax-color-success: #0d8626;
+    --ax-color-success-muted: rgba(11, 153, 31, 0.14);
+    --ax-color-text-success: #09441f;
+    --ax-color-border-success: rgba(13, 134, 38, 0.35);
+
+    --ax-color-warning: #e9af08;
+    --ax-color-warning-muted: rgba(226, 164, 0, 0.18);
+    --ax-color-text-warning: #753f07;
+    --ax-color-border-warning: rgba(197, 134, 0, 0.4);
+
+    --ax-color-orange: #eb6e00;
+    --ax-color-orange-muted: rgba(242, 121, 2, 0.14);
+    --ax-color-orange-row: rgba(242, 121, 2, 0.11);
+    --ax-color-orange-row-hover: rgba(242, 121, 2, 0.18);
+    --ax-color-text-orange: #6b2203;
+    --ax-color-border-orange: rgba(235, 110, 0, 0.45);
+
+    --ax-color-error: #e3193b;
+    --ax-color-error-hover: #c51230;
+    --ax-color-error-pressed: #a60d27;
+    --ax-color-error-muted: rgba(227, 25, 59, 0.12);
+    --ax-color-on-error: #ffffff;
+    --ax-color-text-error: #7b0210;
+    --ax-color-border-error: rgba(227, 25, 59, 0.38);
+
+    --ax-color-gray-muted: rgba(10, 19, 23, 0.08);
+    --ax-color-gray-row: rgba(10, 19, 23, 0.055);
+    --ax-color-gray-row-hover: rgba(10, 19, 23, 0.095);
+    --ax-color-text-gray: #4e606f;
+    --ax-color-border-gray: rgba(100, 118, 133, 0.35);
+
+    /* Typography Families */
+    --ax-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", Helvetica, Arial,
+      sans-serif;
+    --ax-font-heading: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", Helvetica, Arial,
+      sans-serif;
+    --ax-font-mono: "SF Mono", Monaco, Consolas, "Liberation Mono", monospace;
+
+    /* Typography Scale (base 14px, ratio 1.2) */
+    --ax-font-size-xs: 0.6875rem;
+    --ax-font-size-sm: 0.75rem;
+    --ax-font-size-base: 0.875rem;
+    --ax-font-size-lg: 1.0625rem;
+    --ax-font-size-xl: 1.25rem;
+    --ax-font-size-2xl: 1.5rem;
+
+    --ax-font-weight-normal: 400;
+    --ax-font-weight-medium: 500;
+    --ax-font-weight-semibold: 600;
+    --ax-font-weight-bold: 700;
+
+    --ax-leading-tight: 1.3333;
+    --ax-leading-snug: 1.4;
+    --ax-leading-base: 1.4286;
+    --ax-leading-relaxed: 1.6;
+
+    /* Spacing Scale (4px rem grid) */
+    --ax-space-0: 0rem;
+    --ax-space-0-5: 0.125rem;
+    --ax-space-1: 0.25rem;
+    --ax-space-1-5: 0.375rem;
+    --ax-space-2: 0.5rem;
+    --ax-space-3: 0.75rem;
+    --ax-space-4: 1rem;
+    --ax-space-5: 1.25rem;
+    --ax-space-6: 1.5rem;
+    --ax-space-8: 2rem;
+    --ax-space-10: 2.5rem;
+    --ax-space-12: 3rem;
+
+    /* Control Heights & Layout Dimensions */
+    --ax-size-sm: 28px;
+    --ax-size-md: 32px;
+    --ax-size-lg: 36px;
+    --ax-container-max: 1240px;
+
+    /* Radii */
+    --ax-radius-none: 0px;
+    --ax-radius-inner: 4px;
+    --ax-radius-element: 8px;
+    --ax-radius-container: 12px;
+    --ax-radius-full: 9999px;
+
+    /* Elevation & State Shadows */
+    --ax-shadow-low: 0px 1px 1px rgba(5, 54, 89, 0.06),
+      0px 2px 8px rgba(5, 54, 89, 0.06);
+    --ax-shadow-med: 0px 1px 2px rgba(5, 54, 89, 0.08),
+      0px 4px 12px rgba(5, 54, 89, 0.08);
+    --ax-shadow-high: 0px 2px 4px rgba(5, 54, 89, 0.1),
+      0px 12px 32px rgba(5, 54, 89, 0.16);
+
+    --ax-shadow-inset-hover: inset 0px 0px 0px 2px rgba(5, 54, 89, 0.14);
+    --ax-shadow-inset-focus: inset 0px 0px 0px 2px rgba(1, 113, 227, 0.45);
+    --ax-shadow-inset-error: inset 0px 0px 0px 2px rgba(227, 25, 59, 0.35);
+
+    /* Focus Ring */
+    --ax-focus-width: 2px;
+    --ax-focus-style: solid;
+    --ax-focus-color: var(--ax-color-accent);
+    --ax-focus-offset: 2px;
+
+    /* Motion */
+    --ax-duration-fast: 150ms;
+    --ax-duration-medium: 260ms;
+    --ax-duration-exit: 140ms;
+    --ax-ease-standard: cubic-bezier(0.24, 1, 0.4, 1);
+    --ax-ease-exit: cubic-bezier(0.3, 0, 0.6, 0.6);
+  }
+}

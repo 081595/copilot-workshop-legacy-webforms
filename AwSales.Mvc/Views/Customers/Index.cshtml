@@ -1,0 +1,98 @@
+@model AwSales.Mvc.Controllers.CustomerSearchViewModel
+@{
+    ViewData["Title"] = "客戶查詢";
+}
+
+<div class="ax-page-header">
+    <h2 class="ax-page-title">客戶查詢</h2>
+</div>
+
+<section class="ax-card" aria-label="客戶篩選條件">
+    <form asp-controller="Customers" asp-action="Index" method="get" class="ax-form">
+        <input type="hidden" name="searched" value="true" />
+        <div class="ax-form-grid ax-form-grid--3">
+            <div class="ax-field">
+                <label for="name" class="ax-label">姓名</label>
+                <input id="name"
+                       name="name"
+                       type="text"
+                       value="@Model.Name"
+                       class="ax-input"
+                       placeholder="輸入名或姓" />
+            </div>
+
+            <div class="ax-field">
+                <label for="email" class="ax-label">Email</label>
+                <input id="email"
+                       name="email"
+                       type="text"
+                       value="@Model.Email"
+                       class="ax-input"
+                       placeholder="輸入 Email 關鍵字" />
+            </div>
+
+            <div class="ax-field">
+                <label for="city" class="ax-label">城市</label>
+                <input id="city"
+                       name="city"
+                       type="text"
+                       value="@Model.City"
+                       class="ax-input"
+                       placeholder="輸入城市名稱" />
+            </div>
+        </div>
+
+        <div class="ax-form-actions">
+            <button type="submit" class="ax-btn ax-btn--primary">搜尋</button>
+            <a asp-controller="Customers" asp-action="Index" class="ax-btn ax-btn--secondary">清除</a>
+        </div>
+    </form>
+</section>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="ax-alert ax-alert--error" role="alert">@Model.ErrorMessage</div>
+}
+else if (Model.HasSearched)
+{
+    <p class="ax-mb-4 ax-text-muted">@Model.SearchSummary</p>
+
+    <div class="ax-table-wrap">
+        <table class="ax-table">
+            <thead>
+                <tr>
+                    <th class="ax-table-num">編號</th>
+                    <th>名</th>
+                    <th>姓</th>
+                    <th>Email</th>
+                    <th>電話</th>
+                    <th>城市</th>
+                    <th>國家</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Customers.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="ax-table-empty">查無符合條件的客戶資料</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var customer in Model.Customers)
+                    {
+                        <tr>
+                            <td class="ax-table-num">@customer.BusinessEntityId</td>
+                            <td>@customer.FirstName</td>
+                            <td>@customer.LastName</td>
+                            <td>@customer.EmailAddress</td>
+                            <td>@customer.PhoneNumber</td>
+                            <td>@customer.City</td>
+                            <td>@customer.CountryRegionName</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}

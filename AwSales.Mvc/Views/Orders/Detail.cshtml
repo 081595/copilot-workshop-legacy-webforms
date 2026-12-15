@@ -1,0 +1,152 @@
+@model OrderDetailViewModel
+@{
+    var order = Model.Order;
+    ViewData["Title"] = order is not null ? $"訂單明細 {order.SalesOrderNumber}" : "訂單明細";
+}
+
+<div class="ax-page-header">
+    <h2 class="ax-page-title">訂單明細 @(order?.SalesOrderNumber)</h2>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="ax-alert ax-alert--success" role="status">@Model.StatusMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="ax-alert ax-alert--error" role="alert">@Model.ErrorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.NotFoundMessage))
+{
+    <div class="ax-alert ax-alert--error" role="alert">@Model.NotFoundMessage</div>
+}
+else if (order is not null)
+{
+    <section class="ax-card" aria-label="訂單基本資訊">
+        <div class="ax-detail-grid">
+            <div class="ax-detail-item">
+                <span class="ax-detail-label">客戶</span>
+                <span class="ax-detail-value">@($"{order.CustomerName} (#{order.CustomerId})")</span>
+            </div>
+            <div class="ax-detail-item">
+                <span class="ax-detail-label">訂單日期</span>
+                <span class="ax-detail-value">@order.OrderDate.ToString("yyyy'/'MM'/'dd")</span>
+            </div>
+            <div class="ax-detail-item">
+                <span class="ax-detail-label">到期日</span>
+                <span class="ax-detail-value">@order.DueDate.ToString("yyyy'/'MM'/'dd")</span>
+            </div>
+            <div class="ax-detail-item">
+                <span class="ax-detail-label">出貨日</span>
+                <span class="ax-detail-value">@(order.ShipDate.HasValue ? order.ShipDate.Value.ToString("yyyy'/'MM'/'dd") : "-")</span>
+            </div>
+            <div class="ax-detail-item">
+                <span class="ax-detail-label">送貨地址</span>
+                <span class="ax-detail-value">@($"{order.AddressLine1}, {order.City} {order.PostalCode}")</span>
+            </div>
+            <div class="ax-detail-item">
+                <span class="ax-detail-label">運送方式</span>
+                <span class="ax-detail-value">@order.ShipMethod</span>
+            </div>
+            <div class="ax-detail-item">
+                <span class="ax-detail-label">狀態</span>
+                <span class="ax-detail-value">
+                    <span class="ax-badge @OrderBadgeHelper.GetStatusBadgeClass(order.Status)">@order.StatusText</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <div class="ax-table-wrap">
+        <table class="ax-table">
+            <thead>
+                <tr>
+                    <th scope="col">產品編號</th>
+                    <th scope="col">產品名稱</th>
+                    <th scope="col" class="ax-table-num">數量</th>
+                    <th scope="col" class="ax-table-num">單價</th>
+                    <th scope="col" class="ax-table-num">折扣</th>
+                    <th scope="col" class="ax-table-num">小計</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (order.Lines.Count > 0)
+                {
+                    @foreach (var line in order.Lines)
+                    {
+                        <tr>
+                            <td>@line.ProductNumber</td>
+                            <td>@line.ProductName</td>
+                            <td class="ax-table-num">@line.OrderQty</td>
+                            <td class="ax-table-num">@line.UnitPrice.ToString("N2")</td>
+                            <td class="ax-table-num">@line.UnitPriceDiscount.ToString("P0")</td>
+                            <td class="ax-table-num">@line.LineTotal.ToString("N2")</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="ax-table-empty">此訂單無產品明細</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="ax-summary-box" aria-label="金額摘要">
+        <div class="ax-summary-row">
+            <span>小計</span>
+            <span class="ax-summary-value">@order.SubTotal.ToString("N2")</span>
+        </div>
+        <div class="ax-summary-row">
+            <span>稅額</span>
+            <span class="ax-summary-value">@order.TaxAmt.ToString("N2")</span>
+        </div>
+        <div class="ax-summary-row">
+            <span>運費</span>
+            <span class="ax-summary-value">@order.Freight.ToString("N2")</span>
+        </div>
+        <div class="ax-summary-row ax-summary-row--total">
+            <strong>總金額</strong>
+            <strong class="ax-summary-value">@order.TotalDue.ToString("N2")</strong>
+        </div>
+    </div>
+
+    <section class="ax-card" aria-label="變更訂單狀態">
+        <form asp-controller="Orders"
+              asp-action="UpdateStatus"
+              method="post"
+              asp-antiforgery="true"
+              class="ax-form-inline"
+              data-ax-confirm-title="確認變更訂單狀態"
+              data-ax-confirm-message="確定要將此訂單狀態更新為「{value}」嗎？"
+              data-ax-confirm-select="#newStatus"
+              data-ax-confirm-label="確認更新"
+              data-ax-confirm-variant="primary">
+            <input type="hidden" name="id" value="@order.SalesOrderId" />
+            <div class="ax-field">
+                <label class="ax-label" for="newStatus">變更狀態</label>
+                <select id="newStatus" name="status" class="ax-select">
+                    @foreach (var opt in Model.StatusOptions)
+                    {
+                        <option value="@opt.Value" selected="@(opt.Value == order.Status.ToString())">@opt.Text</option>
+                    }
+                </select>
+            </div>
+            <button type="submit"
+                    class="ax-btn ax-btn--primary"
+                    data-ax-confirm-title="確認變更訂單狀態"
+                    data-ax-confirm-message="確定要將此訂單狀態更新為「{value}」嗎？"
+                    data-ax-confirm-select="#newStatus"
+                    data-ax-confirm-label="確認更新"
+                    data-ax-confirm-variant="primary">更新狀態</button>
+        </form>
+    </section>
+}
+
+<p class="ax-mt-4">
+    <a asp-controller="Orders" asp-action="Index" class="ax-back-link">&laquo; 回訂單查詢</a>
+</p>

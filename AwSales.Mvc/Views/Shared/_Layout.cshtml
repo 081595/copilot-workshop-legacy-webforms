@@ -1,0 +1,68 @@
+@{
+    var pageTitle = ViewData["Title"] as string;
+    var documentTitle = string.IsNullOrWhiteSpace(pageTitle)
+        ? "AwSales 銷售管理系統"
+        : $"{pageTitle} - AwSales 銷售管理系統";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var userName = Context.Session.GetString("UserName") ?? "(未登入)";
+
+    bool IsActive(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@documentTitle</title>
+    <link rel="stylesheet" href="~/css/astryx-tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/astryx-components.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="ax-shell">
+        <header class="ax-header">
+            <div class="ax-header__top">
+                <div class="ax-header__brand">
+                    <span class="ax-header__mark" aria-hidden="true">AW</span>
+                    <h1 class="ax-header__title">Adventure Works 銷售管理系統</h1>
+                </div>
+                <span class="ax-user-chip">登入人員：@userName</span>
+            </div>
+            <nav class="ax-nav" aria-label="主導覽">
+                <div class="ax-nav__list">
+                    <a class="ax-nav-link @(IsActive("Home") ? "ax-nav-link--active" : null)"
+                       asp-controller="Home"
+                       asp-action="Index"
+                       aria-current="@(IsActive("Home") ? "page" : null)">首頁</a>
+                    <a class="ax-nav-link @(IsActive("Orders") ? "ax-nav-link--active" : null)"
+                       asp-controller="Orders"
+                       asp-action="Index"
+                       aria-current="@(IsActive("Orders") ? "page" : null)">訂單查詢</a>
+                    <a class="ax-nav-link @(IsActive("OrderNew") ? "ax-nav-link--active" : null)"
+                       asp-controller="OrderNew"
+                       asp-action="Index"
+                       aria-current="@(IsActive("OrderNew") ? "page" : null)">建立訂單</a>
+                    <a class="ax-nav-link @(IsActive("Customers") ? "ax-nav-link--active" : null)"
+                       asp-controller="Customers"
+                       asp-action="Index"
+                       aria-current="@(IsActive("Customers") ? "page" : null)">客戶查詢</a>
+                    <a class="ax-nav-link @(IsActive("SalesReport") ? "ax-nav-link--active" : null)"
+                       asp-controller="SalesReport"
+                       asp-action="Index"
+                       aria-current="@(IsActive("SalesReport") ? "page" : null)">銷售報表</a>
+                </div>
+            </nav>
+        </header>
+
+        <main class="ax-main">
+            @RenderBody()
+        </main>
+
+        <footer class="ax-footer">&copy; 2008 Adventure Works Cycles 內部系統 v2.3</footer>
+    </div>
+
+    <partial name="_ConfirmDialog" />
+    <script src="~/js/astryx-dialog.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

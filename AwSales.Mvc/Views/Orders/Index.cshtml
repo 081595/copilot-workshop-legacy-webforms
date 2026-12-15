@@ -1,0 +1,308 @@
+@model OrderIndexViewModel
+@{
+    ViewData["Title"] = "訂單查詢";
+    var query = Model.Query;
+    var result = Model.Result;
+    var hasDateError = !string.IsNullOrEmpty(result.ValidationError);
+    var selectedStatus = query.Status?.ToString() ?? string.Empty;
+    var selectedSalesPerson = query.SalesPersonId?.ToString() ?? string.Empty;
+
+    IDictionary<string, string> BuildRouteValues(string? sortBy = null, string? sortDir = null, int? page = null)
+    {
+        var route = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (query.Status.HasValue)
+        {
+            route["Status"] = query.Status.Value.ToString();
+        }
+        if (!string.IsNullOrWhiteSpace(query.FromDate))
+        {
+            route["FromDate"] = query.FromDate.Trim();
+        }
+        if (!string.IsNullOrWhiteSpace(query.ToDate))
+        {
+            route["ToDate"] = query.ToDate.Trim();
+        }
+        if (!string.IsNullOrWhiteSpace(query.CustomerName))
+        {
+            route["CustomerName"] = query.CustomerName.Trim();
+        }
+        if (query.SalesPersonId.HasValue)
+        {
+            route["SalesPersonId"] = query.SalesPersonId.Value.ToString();
+        }
+        route["SortBy"] = sortBy ?? result.SortBy;
+        route["SortDir"] = sortDir ?? result.SortDir;
+        if (page.HasValue)
+        {
+            route["Page"] = page.Value.ToString();
+        }
+        return route;
+    }
+
+    bool IsSortedBy(string column) =>
+        string.Equals(result.SortBy, column, StringComparison.OrdinalIgnoreCase);
+
+    string NextSortDir(string column) =>
+        IsSortedBy(column) && string.Equals(result.SortDir, "asc", StringComparison.OrdinalIgnoreCase)
+            ? "desc"
+            : "asc";
+
+    string? SortDirAttr(string column) =>
+        IsSortedBy(column) ? result.SortDir : null;
+
+    string SortLinkClass(string column) =>
+        IsSortedBy(column)
+            ? $"ax-table-sort ax-table-sort--{result.SortDir}"
+            : "ax-table-sort";
+
+    string? RowStatusClass(byte status) => status switch
+    {
+        1 => "ax-row--in-process",
+        6 => "ax-row--cancelled",
+        _ => null
+    };
+
+    var pageWindow = new List<int>();
+    if (result.TotalPages > 1)
+    {
+        var windowStart = Math.Max(1, result.Page - 2);
+        var windowEnd = Math.Min(result.TotalPages, result.Page + 2);
+        if (windowStart > 1)
+        {
+            pageWindow.Add(1);
+            if (windowStart > 2)
+            {
+                pageWindow.Add(-1);
+            }
+        }
+        for (var p = windowStart; p <= windowEnd; p++)
+        {
+            pageWindow.Add(p);
+        }
+        if (windowEnd < result.TotalPages)
+        {
+            if (windowEnd < result.TotalPages - 1)
+            {
+                pageWindow.Add(-1);
+            }
+            pageWindow.Add(result.TotalPages);
+        }
+    }
+}
+
+<div class="ax-page-header">
+    <h2 class="ax-page-title">訂單查詢</h2>
+</div>
+
+<div class="ax-card">
+    <form asp-controller="Orders" asp-action="Index" method="get" class="ax-form">
+        <div class="ax-form-grid ax-form-grid--2">
+            <div class="ax-field">
+                <label class="ax-label" for="Status">狀態</label>
+                <select id="Status" name="Status" class="ax-select">
+                    @foreach (var opt in result.StatusOptions)
+                    {
+                        <option value="@opt.Value" selected="@(string.Equals(opt.Value, selectedStatus, StringComparison.Ordinal))">@opt.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="ax-field">
+                <label class="ax-label" for="FromDate">訂單日期</label>
+                <div class="ax-field-range">
+                    <input id="FromDate"
+                           name="FromDate"
+                           type="text"
+                           value="@query.FromDate"
+                           placeholder="yyyy/mm/dd"
+                           aria-label="訂單起始日期"
+                           aria-invalid="@(hasDateError ? "true" : null)"
+                           class="ax-input @(hasDateError ? "ax-input--error" : null)" />
+                    <span class="ax-field-range__sep">~</span>
+                    <input id="ToDate"
+                           name="ToDate"
+                           type="text"
+                           value="@query.ToDate"
+                           placeholder="yyyy/mm/dd"
+                           aria-label="訂單結束日期"
+                           aria-invalid="@(hasDateError ? "true" : null)"
+                           class="ax-input @(hasDateError ? "ax-input--error" : null)" />
+                </div>
+                <span class="ax-field-hint">(yyyy/mm/dd)</span>
+            </div>
+
+            <div class="ax-field">
+                <label class="ax-label" for="CustomerName">客戶名稱</label>
+                <input id="CustomerName"
+                       name="CustomerName"
+                       type="text"
+                       value="@query.CustomerName"
+                       class="ax-input" />
+            </div>
+
+            <div class="ax-field">
+                <label class="ax-label" for="SalesPersonId">業務員</label>
+                <select id="SalesPersonId" name="SalesPersonId" class="ax-select">
+                    @foreach (var sp in result.SalesPersons)
+                    {
+                        <option value="@sp.Value" selected="@(string.Equals(sp.Value, selectedSalesPerson, StringComparison.Ordinal))">@sp.Text</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="ax-form-actions">
+            <button type="submit" class="ax-btn ax-btn--primary">查詢</button>
+            <a asp-controller="Orders" asp-action="Index" class="ax-btn ax-btn--secondary">清除</a>
+            <span class="ax-count-text">共 @result.TotalCount 筆</span>
+        </div>
+    </form>
+</div>
+
+@if (!string.IsNullOrEmpty(result.ValidationError))
+{
+    <div class="ax-alert ax-alert--warning" role="alert">@result.ValidationError</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="ax-alert ax-alert--error" role="alert">@Model.ErrorMessage</div>
+}
+
+<div class="ax-table-wrap">
+    <table class="ax-table">
+        <thead>
+            <tr>
+                <th scope="col">
+                    <a asp-controller="Orders"
+                       asp-action="Index"
+                       asp-all-route-data="@BuildRouteValues("SalesOrderNumber", NextSortDir("SalesOrderNumber"), 1)"
+                       class="@SortLinkClass("SalesOrderNumber")"
+                       data-sort-dir="@SortDirAttr("SalesOrderNumber")">訂單編號</a>
+                </th>
+                <th scope="col">
+                    <a asp-controller="Orders"
+                       asp-action="Index"
+                       asp-all-route-data="@BuildRouteValues("OrderDate", NextSortDir("OrderDate"), 1)"
+                       class="@SortLinkClass("OrderDate")"
+                       data-sort-dir="@SortDirAttr("OrderDate")">訂單日期</a>
+                </th>
+                <th scope="col">
+                    <a asp-controller="Orders"
+                       asp-action="Index"
+                       asp-all-route-data="@BuildRouteValues("CustomerName", NextSortDir("CustomerName"), 1)"
+                       class="@SortLinkClass("CustomerName")"
+                       data-sort-dir="@SortDirAttr("CustomerName")">客戶</a>
+                </th>
+                <th scope="col">
+                    <a asp-controller="Orders"
+                       asp-action="Index"
+                       asp-all-route-data="@BuildRouteValues("SalesPersonName", NextSortDir("SalesPersonName"), 1)"
+                       class="@SortLinkClass("SalesPersonName")"
+                       data-sort-dir="@SortDirAttr("SalesPersonName")">業務員</a>
+                </th>
+                <th scope="col">
+                    <a asp-controller="Orders"
+                       asp-action="Index"
+                       asp-all-route-data="@BuildRouteValues("Status", NextSortDir("Status"), 1)"
+                       class="@SortLinkClass("Status")"
+                       data-sort-dir="@SortDirAttr("Status")">狀態</a>
+                </th>
+                <th scope="col" class="ax-table-num">
+                    <a asp-controller="Orders"
+                       asp-action="Index"
+                       asp-all-route-data="@BuildRouteValues("TotalDue", NextSortDir("TotalDue"), 1)"
+                       class="@SortLinkClass("TotalDue")"
+                       data-sort-dir="@SortDirAttr("TotalDue")">總金額</a>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (result.Items.Count > 0)
+            {
+                @foreach (var item in result.Items)
+                {
+                    <tr class="@RowStatusClass(item.Status)">
+                        <td>
+                            <a asp-controller="Orders"
+                               asp-action="Detail"
+                               asp-route-id="@item.SalesOrderId">@item.SalesOrderNumber</a>
+                        </td>
+                        <td>@item.OrderDate.ToString("yyyy'/'MM'/'dd")</td>
+                        <td>@item.CustomerName</td>
+                        <td>@item.SalesPersonName</td>
+                        <td>
+                            <span class="ax-badge @OrderBadgeHelper.GetStatusBadgeClass(item.Status)">@item.StatusText</span>
+                        </td>
+                        <td class="ax-table-num">@item.TotalDue.ToString("N2")</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="ax-table-empty">查無符合條件的訂單</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (result.TotalPages > 1)
+{
+    <nav class="ax-pagination" aria-label="訂單分頁">
+        <span class="ax-pagination__info">第 @result.Page / @result.TotalPages 頁（共 @result.TotalCount 筆）</span>
+        <ul class="ax-pagination__list">
+            <li>
+                @if (result.Page > 1)
+                {
+                    <a asp-controller="Orders"
+                       asp-action="Index"
+                       asp-all-route-data="@BuildRouteValues(page: result.Page - 1)"
+                       class="ax-pagination__link">上一頁</a>
+                }
+                else
+                {
+                    <span class="ax-pagination__link ax-pagination__link--disabled" aria-disabled="true">上一頁</span>
+                }
+            </li>
+            @foreach (var p in pageWindow)
+            {
+                <li>
+                    @if (p == -1)
+                    {
+                        <span class="ax-pagination__link ax-pagination__link--disabled" aria-hidden="true">&hellip;</span>
+                    }
+                    else if (p == result.Page)
+                    {
+                        <a asp-controller="Orders"
+                           asp-action="Index"
+                           asp-all-route-data="@BuildRouteValues(page: p)"
+                           class="ax-pagination__link ax-pagination__link--active"
+                           aria-current="page">@p</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Orders"
+                           asp-action="Index"
+                           asp-all-route-data="@BuildRouteValues(page: p)"
+                           class="ax-pagination__link">@p</a>
+                    }
+                </li>
+            }
+            <li>
+                @if (result.Page < result.TotalPages)
+                {
+                    <a asp-controller="Orders"
+                       asp-action="Index"
+                       asp-all-route-data="@BuildRouteValues(page: result.Page + 1)"
+                       class="ax-pagination__link">下一頁</a>
+                }
+                else
+                {
+                    <span class="ax-pagination__link ax-pagination__link--disabled" aria-disabled="true">下一頁</span>
+                }
+            </li>
+        </ul>
+    </nav>
+}

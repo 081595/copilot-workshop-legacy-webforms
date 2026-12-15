@@ -1,0 +1,72 @@
+@model HomeDashboardViewModel
+@{
+    ViewData["Title"] = "首頁";
+    var summary = Model.Summary;
+}
+
+<div class="ax-page-header">
+    <h2 class="ax-page-title">首頁 - 近期訂單摘要</h2>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="ax-alert ax-alert--error" role="alert">@Model.ErrorMessage</div>
+}
+
+<section class="ax-stat-grid" aria-label="訂單統計摘要">
+    <div class="ax-stat-card ax-stat-card--accent">
+        <span class="ax-stat-card__label">訂單總數</span>
+        <span class="ax-stat-card__value">@(summary is not null ? summary.TotalOrderCount.ToString() : "-")</span>
+    </div>
+    <div class="ax-stat-card ax-stat-card--warning">
+        <span class="ax-stat-card__label">處理中訂單</span>
+        <span class="ax-stat-card__value">@(summary is not null ? summary.OpenOrderCount.ToString() : "-")</span>
+    </div>
+    <div class="ax-stat-card">
+        <span class="ax-stat-card__label">最近訂單日期</span>
+        <span class="ax-stat-card__value">@(summary?.LastOrderDate is DateTime lastDate ? lastDate.ToString("yyyy'/'MM'/'dd") : "-")</span>
+    </div>
+</section>
+
+<h3 class="ax-section-title">最近 10 筆訂單</h3>
+
+<div class="ax-table-wrap">
+    <table class="ax-table">
+        <thead>
+            <tr>
+                <th scope="col">訂單編號</th>
+                <th scope="col">訂單日期</th>
+                <th scope="col">客戶</th>
+                <th scope="col">狀態</th>
+                <th scope="col" class="ax-table-num">總金額</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (summary is not null && summary.RecentOrders.Count > 0)
+            {
+                @foreach (var order in summary.RecentOrders)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Orders"
+                               asp-action="Detail"
+                               asp-route-id="@order.SalesOrderId">@order.SalesOrderNumber</a>
+                        </td>
+                        <td>@order.OrderDate.ToString("yyyy'/'MM'/'dd")</td>
+                        <td>@order.CustomerName</td>
+                        <td>
+                            <span class="ax-badge @OrderBadgeHelper.GetStatusBadgeClass(order.Status)">@order.StatusText</span>
+                        </td>
+                        <td class="ax-table-num">@order.TotalDue.ToString("N2")</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="ax-table-empty">目前沒有訂單資料</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

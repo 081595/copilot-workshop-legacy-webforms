@@ -1,0 +1,24 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "系統錯誤";
+}
+
+<div class="ax-page-header">
+    <h2 class="ax-page-title">系統暫時無法處理您的請求</h2>
+</div>
+
+<div class="ax-card">
+    <div class="ax-alert ax-alert--error" role="alert">
+        處理過程中發生預期外的錯誤，請稍後再試或聯絡系統管理員。
+    </div>
+
+    @if (Model?.ShowRequestId == true)
+    {
+        <p class="ax-text-muted ax-mb-4">追蹤編號：<code>@Model.RequestId</code></p>
+    }
+
+    <div class="ax-form-actions">
+        <a asp-controller="Home" asp-action="Index" class="ax-btn ax-btn--primary">返回首頁</a>
+        <a asp-controller="Orders" asp-action="Index" class="ax-btn ax-btn--secondary">前往訂單查詢</a>
+    </div>
+</div>
