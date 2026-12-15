@@ -39,6 +39,8 @@
 | `_DB_USER` | 登入帳號，例如 `sa` |
 | `_DB_PASS` | 登入密碼，設為教室的 sa 密碼（不放在 repo） |
 
+可用 `docs/lab-env-prepare.ps1` 準備環境並設定這些環境變數；執行時會詢問 sa 密碼。
+
 設定環境變數後要重開 Visual Studio。沒有設定 `_DB_HOST`、`_DB_NAME`、`_DB_USER` 時，分別預設為 `localhost`、`AdventureWorks`、`sa`。`_DB_PASS` 沒有預設值，一定要設定。
 
 ## 執行
